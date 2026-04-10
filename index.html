@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VLA Project Manager — Screening Assessment | Flipside Digital</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f7f6f2;
+    --bg-tertiary: #f0efe9;
+    --text: #1a1a18;
+    --text-secondary: #6b6b65;
+    --border: rgba(0,0,0,0.12);
+    --border-secondary: rgba(0,0,0,0.22);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-dark: #0F6E56;
+    --amber-light: #FAEEDA;
+    --amber-dark: #854F0B;
+    --gray-light: #F1EFE8;
+    --gray-dark: #5F5E5A;
+    --font: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a18;
+      --bg-secondary: #242422;
+      --bg-tertiary: #2c2c2a;
+      --text: #f0efe9;
+      --text-secondary: #a0a09a;
+      --border: rgba(255,255,255,0.1);
+      --border-secondary: rgba(255,255,255,0.2);
+      --green-light: #085041;
+      --green-dark: #9FE1CB;
+      --amber-light: #633806;
+      --amber-dark: #FAC775;
+      --gray-light: #2C2C2A;
+      --gray-dark: #B4B2A9;
+    }
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-tertiary);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    line-height: 1.6;
+  }
+
+  .wrapper {
+    max-width: 640px;
+    margin: 0 auto;
+    background: var(--bg);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .nav-tabs { display: flex; border-bottom: 0.5px solid var(--border); margin-bottom: 1.75rem; }
+  .nav-tab { padding: 10px 16px; font-size: 13px; cursor: pointer; color: var(--text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; border-top: none; border-left: none; border-right: none; font-family: var(--font); transition: color 0.15s; }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--text); border-bottom-color: var(--text); font-weight: 500; }
+
+  .step-bar { display: flex; gap: 6px; margin-bottom: 2rem; }
+  .step-dot { flex: 1; height: 3px; background: var(--border); border-radius: 99px; transition: background 0.3s; }
+  .step-dot.done { background: var(--green); }
+  .step-dot.active { background: var(--green); opacity: 0.5; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .header { text-align: center; margin-bottom: 2rem; }
+  .logo { font-size: 11px; letter-spacing: 0.12em; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .page-title { font-size: 22px; font-weight: 500; color: var(--text); margin-bottom: 0.5rem; }
+  .page-subtitle { font-size: 14px; color: var(--text-secondary); }
+
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+  .card-label { font-size: 11px; letter-spacing: 0.1em; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .card-title { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 0.4rem; }
+  .card-body { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+  .card-flush { padding: 0; overflow: hidden; }
+  .card-row { padding: 1rem 1.25rem; border-bottom: 0.5px solid var(--border); }
+  .card-row:last-child { border-bottom: none; }
+  .card-row-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+
+  .badge { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 99px; font-weight: 500; }
+  .badge-teal { background: var(--green-light); color: var(--green-dark); }
+  .badge-amber { background: var(--amber-light); color: var(--amber-dark); }
+  .badge-gray { background: var(--gray-light); color: var(--gray-dark); }
+
+  .btn { display: inline-block; padding: 10px 20px; border: 0.5px solid var(--border-secondary); border-radius: var(--radius-md); background: transparent; color: var(--text); font-size: 14px; cursor: pointer; font-family: var(--font); transition: background 0.15s; text-decoration: none; }
+  .btn:hover { background: var(--bg-secondary); }
+  .btn-primary { background: var(--text); color: var(--bg); border-color: transparent; }
+  .btn-primary:hover { opacity: 0.85; background: var(--text); }
+  .btn-sm { padding: 7px 14px; font-size: 13px; }
+  .btn-row { display: flex; gap: 10px; margin-top: 1.5rem; flex-wrap: wrap; }
+
+  textarea {
+    width: 100%; padding: 10px 12px;
+    border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-md);
+    font-family: var(--font); font-size: 14px;
+    background: var(--bg); color: var(--text);
+    resize: vertical; margin-top: 8px; line-height: 1.6;
+  }
+  textarea:focus { outline: none; border-color: var(--green); }
+
+  .section-title { font-size: 12px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 0.5px solid var(--border); margin-top: 1.5rem; }
+  .section-title:first-child { margin-top: 0; }
+
+  .callout { border-left: 3px solid var(--green); padding: 0.75rem 1rem; margin: 1rem 0; border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--green-light); font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+  .q-block { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem; }
+  .q-prompt { font-size: 14px; color: var(--text-secondary); font-style: italic; line-height: 1.6; }
+  .q-sublabel { font-size: 11px; letter-spacing: 0.08em; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 6px; }
+
+  .fail-list { list-style: none; }
+  .fail-list li { font-size: 13px; color: var(--text-secondary); padding: 6px 0; border-bottom: 0.5px solid var(--border); display: flex; gap: 8px; }
+  .fail-list li:last-child { border-bottom: none; }
+  .fail-list li::before { content: "—"; flex-shrink: 0; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 1rem; text-align: center; }
+  .stat-num { font-size: 24px; font-weight: 500; color: var(--text); }
+  .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+  .task-tabs { display: flex; gap: 6px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .task-tab { padding: 6px 14px; font-size: 12px; border: 0.5px solid var(--border-secondary); border-radius: 99px; cursor: pointer; color: var(--text-secondary); background: transparent; font-family: var(--font); transition: all 0.15s; }
+  .task-tab.active { background: var(--text); color: var(--bg); border-color: transparent; }
+  .task-tab.done { border-color: var(--green); color: var(--green-dark); }
+
+  .checklist { list-style: none; margin-top: 0.75rem; }
+  .checklist li { font-size: 13px; color: var(--text-secondary); padding: 6px 0; border-bottom: 0.5px solid var(--border); display: flex; gap: 10px; align-items: center; cursor: pointer; user-select: none; }
+  .checklist li:last-child { border-bottom: none; }
+  .check-icon { width: 18px; height: 18px; border-radius: 50%; border: 0.5px solid var(--border-secondary); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all 0.15s; }
+  .check-icon.pass { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
+
+  .scene-wrap { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+  .scene-viz { width: 100%; height: 160px; border-radius: var(--radius-md); background: #1a1a2e; position: relative; overflow: hidden; margin-bottom: 1rem; }
+  .scene-lbl { font-size: 11px; color: #666; position: absolute; top: 8px; left: 10px; }
+  .scene-timer { font-size: 11px; color: #888; position: absolute; top: 8px; right: 10px; }
+
+  .rubric-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 1.5rem; }
+  .rubric-table th { text-align: left; font-weight: 500; color: var(--text-secondary); padding: 8px 0; border-bottom: 0.5px solid var(--border-secondary); font-size: 12px; }
+  .rubric-table td { padding: 8px 0; border-bottom: 0.5px solid var(--border); color: var(--text); vertical-align: top; }
+  .rubric-table td:first-child { color: var(--text-secondary); width: 38%; }
+
+  .comp-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; }
+  .comp-row:last-child { border-bottom: none; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.5rem; }
+  .info-cell { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 0.75rem 1rem; }
+  .info-cell-label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .info-cell-val { font-size: 13px; font-weight: 500; color: var(--text); }
+  .jd-sublabel { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 0.5rem; margin-top: 1rem; }
+  .jd-list { list-style: none; padding: 0; margin-bottom: 0.5rem; }
+  .jd-list li { font-size: 13px; color: var(--text-secondary); padding: 3px 0 3px 1rem; position: relative; line-height: 1.6; }
+  .jd-list li::before { content: "·"; position: absolute; left: 0; }
+
+  /* INFO TOOLTIPS */
+  .info-wrap { position: relative; display: inline-flex; align-items: center; }
+  .info-btn {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--bg-secondary); border: 0.5px solid var(--border-secondary);
+    color: var(--text-secondary); font-size: 10px; font-weight: 500;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    margin-left: 6px; flex-shrink: 0; font-family: var(--font);
+    transition: background 0.15s; vertical-align: middle; line-height: 1;
+  }
+  .info-btn:hover { background: var(--bg); color: var(--text); }
+  .tooltip {
+    display: none; position: absolute; left: 24px; top: -6px;
+    z-index: 100; width: 290px;
+    background: var(--bg); border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-lg); padding: 1rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.14);
+  }
+  .tooltip.open { display: block; }
+  .tooltip-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 0.5rem; padding-right: 1.5rem; }
+  .tooltip-body { font-size: 12px; color: var(--text-secondary); line-height: 1.75; }
+  .tooltip-body strong { color: var(--text); font-weight: 500; }
+  .tooltip-example { margin-top: 0.75rem; background: var(--bg-secondary); border-radius: var(--radius-md); padding: 0.6rem 0.75rem; font-size: 12px; color: var(--text-secondary); font-style: italic; line-height: 1.65; }
+  .tooltip-close { position: absolute; top: 10px; right: 12px; font-size: 13px; cursor: pointer; color: var(--text-secondary); background: none; border: none; font-family: var(--font); line-height: 1; }
+  .label-row { display: flex; align-items: center; margin-bottom: 0.5rem; }
+  .label-row .card-label { margin-bottom: 0; }
+
+  @media (max-width: 500px) {
+    .wrapper { padding: 1.25rem; border-radius: 12px; }
+    .two-col, .info-grid { grid-template-columns: 1fr; }
+    .btn-row { flex-direction: column; }
+    .btn { width: 100%; text-align: center; }
+    .tooltip { width: 240px; left: 0; top: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tab-assess" onclick="switchTab('assess')">Assessment</button>
+    <button class="nav-tab" id="tab-jd" onclick="switchTab('jd')">Job description</button>
+  </div>
+
+  <!-- ASSESSMENT -->
+  <div id="pane-assess">
+    <div class="step-bar">
+      <div class="step-dot active" id="sd0"></div>
+      <div class="step-dot" id="sd1"></div>
+      <div class="step-dot" id="sd2"></div>
+      <div class="step-dot" id="sd3"></div>
+      <div class="step-dot" id="sd4"></div>
+    </div>
+
+    <!-- S0 -->
+    <div class="screen active" id="s0">
+      <div class="header">
+        <div class="logo">Flipside Digital · AI Data Services</div>
+        <div class="page-title">VLA Project Manager</div>
+        <div class="page-subtitle">Screening Assessment · 60–90 minutes<br>Vision-Language-Action · Robotics-Aligned</div>
+      </div>
+      <div class="two-col">
+        <div class="stat-card"><div class="stat-num">4</div><div class="stat-label">stages</div></div>
+        <div class="stat-card"><div class="stat-num">₱50–75k</div><div class="stat-label">per month</div></div>
+      </div>
+      <div class="card">
+        <div class="card-label">What this screens for</div>
+        <div class="card-body">Step-level thinking — breaking physical tasks into atomic actions, separating observation from intent, writing with precision. Generic project managers won't clear it.</div>
+      </div>
+      <div class="section-title">Four stages</div>
+      <div class="card card-flush">
+        <div class="card-row"><div class="card-row-header"><span style="font-size:14px;font-weight:500;">01 — Self-intro video</span><span class="badge badge-gray">2–3 min</span></div><div class="card-body">First filter. Camera on. Structured prompt.</div></div>
+        <div class="card-row"><div class="card-row-header"><span style="font-size:14px;font-weight:500;">02 — Written test</span><span class="badge badge-gray">15–20 min</span></div><div class="card-body">Two focused tasks on a single page.</div></div>
+        <div class="card-row"><div class="card-row-header"><span style="font-size:14px;font-weight:500;">03 — VLA captioning simulation</span><span class="badge badge-teal">Core task</span></div><div class="card-body">Caption a robotics scene using the full VLA output format.</div></div>
+        <div class="card-row"><div class="card-row-header"><span style="font-size:14px;font-weight:500;">04 — Submit</span><span class="badge badge-gray">5 min</span></div><div class="card-body">Review rubric and send your package.</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="go(1)">Begin assessment →</button>
+        <button class="btn btn-sm" onclick="switchTab('jd')">View job description</button>
+      </div>
+    </div>
+
+    <!-- S1 -->
+    <div class="screen" id="s1">
+      <div class="header">
+        <div class="logo">Stage 01 of 04</div>
+        <div class="page-title">Self-intro video</div>
+        <div class="page-subtitle">Camera on · 2–3 minutes · No notes</div>
+      </div>
+      <div class="callout">First filter. We're checking: can you think and speak in English — not just write it? Are you structured without a script?</div>
+      <div class="section-title">Answer all three</div>
+      <div class="q-block"><div class="q-prompt">"Walk me through a project you owned end-to-end. What was the goal, what broke, and how did you fix it?"</div></div>
+      <div class="q-block"><div class="q-prompt">"Describe a time you had to deliver bad news to a client. How did you structure that conversation?"</div></div>
+      <div class="q-block"><div class="q-prompt">"If someone on your team kept missing quality standards — not from lack of effort, but lack of understanding — what would you do?"</div></div>
+      <div class="section-title">Reject signals</div>
+      <ul class="fail-list">
+        <li>Reading from notes</li>
+        <li>Cannot explain sequencing or project logic</li>
+        <li>Vague verbs: "handled it," "managed things"</li>
+        <li>Camera off</li>
+      </ul>
+      <div class="card" style="margin-top:1.5rem;">
+        <div class="card-label">Submission</div>
+        <div class="card-body">Upload to Loom or Google Drive (unlisted). Paste the link when you submit your application via the form at the end of this assessment.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="go(0)">← Back</button>
+        <button class="btn btn-primary" onclick="go(2)">Continue to written test →</button>
+      </div>
+    </div>
+
+    <!-- S2 -->
+    <div class="screen" id="s2">
+      <div class="header">
+        <div class="logo">Stage 02 of 04</div>
+        <div class="page-title">Written test</div>
+        <div class="page-subtitle">Two tasks · 15–20 minutes · No AI tools</div>
+      </div>
+      <div class="task-tabs">
+        <button class="task-tab active" id="tt1" onclick="showTask(1)">Task 1 — Rewrite</button>
+        <button class="task-tab" id="tt2" onclick="showTask(2)">Task 2 — Break it down</button>
+      </div>
+      <div id="wt1">
+        <div class="callout">Two inputs below. For each: identify what's wrong, then rewrite it correctly.</div>
+        <div class="q-block" style="margin-top:0.5rem;">
+          <div class="q-sublabel">Input A — too vague</div>
+          <div class="q-prompt">"A person is doing something with a box and then puts it somewhere."</div>
+        </div>
+        <textarea id="w1a" placeholder="Rewrite: A person [specific verb] a [specific object] onto/from [specific location]..." rows="2"></textarea>
+        <div class="q-block" style="margin-top:1rem;">
+          <div class="q-sublabel">Input B — flawed annotation</div>
+          <div style="font-size:13px;color:var(--text);line-height:2.2;margin-top:4px;">Actions:<br>1. Picks up the knife and chopping vegetables<br>2. Prepares food<br>3. Does kitchen work</div>
+        </div>
+        <textarea id="w1b" placeholder="Errors: ...&#10;&#10;Corrected:&#10;1. [Person] ..." rows="5"></textarea>
+        <div class="btn-row">
+          <button class="btn" onclick="go(0)">← Back</button>
+          <button class="btn btn-primary btn-sm" onclick="showTask(2)">Next task →</button>
+        </div>
+      </div>
+      <div id="wt2" style="display:none;">
+        <div class="callout">Given the scene below, complete all three sections. Be precise — no overlap, no invented details.</div>
+        <div class="q-block"><div class="q-prompt">"A person opens a refrigerator, takes out a bag of vegetables, carries it to a cutting board, and begins chopping."</div></div>
+        <div class="card-label" style="margin-top:1rem;">Atomic actions <span style="font-weight:400;text-transform:none;letter-spacing:0;">(numbered, one per line)</span></div>
+        <textarea id="w2a" placeholder="1. Person reaches for refrigerator handle with right hand&#10;2. Person pulls refrigerator door open&#10;3. ..." rows="6"></textarea>
+        <div class="card-label" style="margin-top:0.75rem;">Facts · Reasoning · Intent <span style="font-weight:400;text-transform:none;letter-spacing:0;">(label each section)</span></div>
+        <textarea id="w2b" placeholder="Facts: (observable only)&#10;&#10;Reasoning: (grounded inference)&#10;&#10;Intent: (one sentence — task-level goal)" rows="6"></textarea>
+        <div class="btn-row">
+          <button class="btn btn-sm" onclick="showTask(1)">← Back</button>
+          <button class="btn btn-primary btn-sm" onclick="go(3)">Continue to VLA simulation →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- S3: VLA SIM -->
+    <div class="screen" id="s3">
+      <div class="header">
+        <div class="logo">Stage 03 of 04</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:0.5rem;">
+          <div class="page-title" style="margin:0;">VLA captioning simulation</div>
+          <div class="info-wrap">
+            <button class="info-btn" onclick="toggleTip('tip-vla')">i</button>
+            <div class="tooltip" id="tip-vla">
+              <button class="tooltip-close" onclick="closeTip('tip-vla')">✕</button>
+              <div class="tooltip-title">What is VLA captioning?</div>
+              <div class="tooltip-body">
+                <strong>VLA</strong> stands for Vision-Language-Action. It's a way of describing what happens in a video so that AI systems and robots can understand and learn from it.<br><br>
+                Your job is to read a scene description and write a structured caption — breaking it into precise physical steps, separating what you <em>see</em> from what you <em>infer</em>, and identifying the overall goal.<br><br>
+                Think of it like writing instructions for a robot: every action must be specific enough that a machine could follow it exactly.
+              </div>
+              <div class="tooltip-example">"Like writing subtitles for a robot — every step must be precise enough to execute."</div>
+            </div>
+          </div>
+        </div>
+        <div class="page-subtitle">Read the scene description and complete all three output sections.</div>
+      </div>
+
+      <div id="scenePicker">
+        <div class="section-title">Choose a scenario</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:1.5rem;">
+          <div class="card" style="cursor:pointer;" onclick="loadScene(0)">
+            <div class="card-row-header" style="margin-bottom:6px;"><span class="card-title" style="margin:0;">Scene A — Kitchen assembly</span><span class="badge badge-teal">Recommended</span></div>
+            <div class="card-body">A person prepares a meal using multiple tools and ingredients.</div>
+          </div>
+          <div class="card" style="cursor:pointer;" onclick="loadScene(1)">
+            <div class="card-row-header" style="margin-bottom:6px;"><span class="card-title" style="margin:0;">Scene B — Warehouse handling</span><span class="badge badge-gray">Intermediate</span></div>
+            <div class="card-body">A worker sorts and stacks boxes of different sizes.</div>
+          </div>
+          <div class="card" style="cursor:pointer;" onclick="loadScene(2)">
+            <div class="card-row-header" style="margin-bottom:6px;"><span class="card-title" style="margin:0;">Scene C — Tool use & repair</span><span class="badge badge-amber">Advanced</span></div>
+            <div class="card-body">A person uses hand tools to assemble a mechanical component.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sceneWork" style="display:none;">
+        <div class="scene-wrap">
+          <div class="scene-viz">
+            <span class="scene-lbl" id="sceneFrameLabel">SCENE</span>
+            <span class="scene-timer" id="sceneTimerLabel">00:00</span>
+            <svg id="sceneSvg" viewBox="0 0 320 140" width="100%" height="100%" style="display:block;"></svg>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+            <div id="sceneDesc" style="font-size:13px;color:var(--text-secondary);line-height:1.6;flex:1;"></div>
+            <button class="btn btn-sm" onclick="playScene()">▶ Replay</button>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top:1.5rem;">Your VLA caption output</div>
+
+        <div class="label-row">
+          <div class="card-label" style="margin-bottom:0;">Atomic actions</div>
+          <div class="info-wrap">
+            <button class="info-btn" onclick="toggleTip('tip-actions')">i</button>
+            <div class="tooltip" id="tip-actions">
+              <button class="tooltip-close" onclick="closeTip('tip-actions')">✕</button>
+              <div class="tooltip-title">What are atomic actions?</div>
+              <div class="tooltip-body">
+                An <strong>atomic action</strong> is one single physical movement — it cannot be broken down further.<br><br>
+                <strong>Rules:</strong><br>
+                · One action per numbered line<br>
+                · Start with the subject: "Person..." or "Worker..."<br>
+                · Use a specific verb: reach, grasp, lift, place, rotate — not "handles" or "uses"<br>
+                · Name the object and where it is or goes<br><br>
+                <strong>Wrong</strong> — merged: "Picks up knife and cuts vegetable"<br>
+                <strong>Wrong</strong> — vague: "Handles food items"
+              </div>
+              <div class="tooltip-example">
+                ✓ "Person grasps knife handle with right hand"<br>
+                ✓ "Person positions knife blade above carrot on cutting board"<br>
+                ✓ "Person presses knife downward, severing carrot"
+              </div>
+            </div>
+          </div>
+        </div>
+        <textarea id="vla1" placeholder="1. Person [verb] [object] [location]&#10;2. Person [verb] [object] [location]&#10;3. ..." rows="6"></textarea>
+
+        <div class="label-row" style="margin-top:1rem;">
+          <div class="card-label" style="margin-bottom:0;">Facts · Reasoning · Intent</div>
+          <div class="info-wrap">
+            <button class="info-btn" onclick="toggleTip('tip-fri')">i</button>
+            <div class="tooltip" id="tip-fri">
+              <button class="tooltip-close" onclick="closeTip('tip-fri')">✕</button>
+              <div class="tooltip-title">Three separate sections</div>
+              <div class="tooltip-body">
+                Label each section clearly. They must not overlap.<br><br>
+                <strong>Facts:</strong> Only what you can directly see or hear. No guessing. No interpretation.<br>
+                <em>e.g. "Person opens refrigerator. A bag of vegetables is on the second shelf."</em><br><br>
+                <strong>Reasoning:</strong> What the facts suggest. Every inference must point back to something you observed.<br>
+                <em>e.g. "The vegetables appear pre-washed, suggesting preparation has already begun."</em><br><br>
+                <strong>Intent:</strong> The single goal of the whole sequence. One sentence only.<br>
+                <em>e.g. "The person is preparing vegetables for cooking."</em>
+              </div>
+              <div class="tooltip-example">If you didn't see it → Reasoning, not Facts. The overall point of the task → Intent.</div>
+            </div>
+          </div>
+        </div>
+        <textarea id="vla2" placeholder="Facts: (only what is directly visible)&#10;&#10;Reasoning: (what the facts suggest — cite each observation)&#10;&#10;Intent: (one sentence — the overall goal)" rows="7"></textarea>
+
+        <div class="section-title">Self-review</div>
+        <ul class="checklist">
+          <li onclick="toggleCheck(0)"><div class="check-icon" id="chk0">?</div>No merged actions — every line is one physical move</li>
+          <li onclick="toggleCheck(1)"><div class="check-icon" id="chk1">?</div>No vague verbs — nothing "handles," "uses," or "does"</li>
+          <li onclick="toggleCheck(2)"><div class="check-icon" id="chk2">?</div>Facts contain zero inference</li>
+          <li onclick="toggleCheck(3)"><div class="check-icon" id="chk3">?</div>Reasoning cites a specific observation for each claim</li>
+          <li onclick="toggleCheck(4)"><div class="check-icon" id="chk4">?</div>Intent is one sentence stating the task-level goal</li>
+        </ul>
+        <div class="btn-row">
+          <button class="btn btn-sm" onclick="resetScene()">← Different scene</button>
+          <button class="btn btn-primary btn-sm" onclick="go(4)">Review & submit →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- S4 -->
+    <div class="screen" id="s4">
+      <div class="header">
+        <div class="logo">Stage 04 of 04</div>
+        <div class="page-title">Review & submit</div>
+        <div class="page-subtitle">Scoring rubric · Compensation · Application package</div>
+      </div>
+      <div class="section-title">Scoring rubric</div>
+      <table class="rubric-table">
+        <thead><tr><th>Category</th><th>Weight</th><th>Auto-fail</th></tr></thead>
+        <tbody>
+          <tr><td>Action segmentation</td><td>30%</td><td>Any merged step</td></tr>
+          <tr><td>Language precision</td><td>25%</td><td>Vague verbs remain</td></tr>
+          <tr><td>Reasoning + intent</td><td>25%</td><td>Hallucinated intent</td></tr>
+          <tr><td>Self-intro video</td><td>20%</td><td>Camera off / notes</td></tr>
+        </tbody>
+      </table>
+      <div class="section-title">Compensation</div>
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="comp-row"><span style="color:var(--text-secondary);">Strong C2 / near-native</span><span style="font-weight:500;">₱50,000–₱60,000 / mo</span></div>
+        <div class="comp-row" style="border-top:0.5px solid var(--border-secondary);padding-top:10px;margin-top:4px;"><span style="font-weight:500;">Native-level English</span><span style="font-size:15px;font-weight:500;">₱60,000–₱75,000 / mo</span></div>
+      </div>
+      <div class="section-title">Submit your application</div>
+      <div class="card">
+        <div class="card-label">What to prepare</div>
+        <ul style="list-style:none;margin-top:6px;">
+          <li style="font-size:13px;color:var(--text-secondary);padding:5px 0;border-bottom:0.5px solid var(--border);">✓ Resume / CV</li>
+          <li style="font-size:13px;color:var(--text-secondary);padding:5px 0;border-bottom:0.5px solid var(--border);">✓ Self-intro video link (Loom or Drive)</li>
+          <li style="font-size:13px;color:var(--text-secondary);padding:5px 0;border-bottom:0.5px solid var(--border);">✓ Written test answers (copy from this assessment)</li>
+          <li style="font-size:13px;color:var(--text-secondary);padding:5px 0;border-bottom:0.5px solid var(--border);">✓ VLA captioning output</li>
+          <li style="font-size:13px;color:var(--text-secondary);padding:5px 0;">✓ English proficiency certificate (C2 / Native)</li>
+        </ul>
+      </div>
+      <div class="callout" style="margin-top:1rem;">Flipside Digital Content Company, Inc. · AI Data Services · ISO 9001:2015 · ISO/IEC 27001:2022</div>
+      <div class="btn-row">
+        <button class="btn btn-sm" onclick="go(3)">← Back</button>
+        <a href="https://forms.gle/CeJWLpNHEkamS6NU8" target="_blank" class="btn btn-primary">Apply now →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- JD -->
+  <div id="pane-jd" style="display:none;padding-bottom:2rem;">
+    <div style="margin-bottom:1.5rem;">
+      <div style="font-size:22px;font-weight:500;color:var(--text);margin-bottom:4px;">Project Manager — VLA</div>
+      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:1.25rem;">Vision-Language-Action · Remote-First · Path to Service Delivery Manager</div>
+      <div class="info-grid">
+        <div class="info-cell"><div class="info-cell-label">Location</div><div class="info-cell-val">Primarily remote · 1 day/wk onsite</div></div>
+        <div class="info-cell"><div class="info-cell-label">Compensation</div><div class="info-cell-val">₱50,000–₱75,000 / mo</div></div>
+        <div class="info-cell"><div class="info-cell-label">Work type</div><div class="info-cell-val">Full-time · High accountability</div></div>
+        <div class="info-cell"><div class="info-cell-label">Growth path</div><div class="info-cell-val">Service Delivery Manager</div></div>
+      </div>
+    </div>
+    <div class="section-title" style="margin-top:0;">Role summary</div>
+    <p style="font-size:13px;color:var(--text-secondary);line-height:1.8;margin-bottom:1.5rem;">Hands-on project ownership for VLA data workflows: video understanding, structured captioning, and reasoning. You own the full lifecycle — planning, resourcing, client communication, delivery, and continuous improvement.</p>
+    <div class="section-title">What you'll own</div>
+    <div class="jd-sublabel">Project planning & execution</div>
+    <ul class="jd-list"><li>Define scope, milestones, and delivery timelines aligned with client requirements</li><li>Build and maintain task trackers, sprint plans, and capacity schedules</li><li>Own project documentation: SOPs, delivery reports, scope change logs, retrospectives</li></ul>
+    <div class="jd-sublabel">Client communication</div>
+    <ul class="jd-list"><li>Primary point of contact for client stakeholders throughout the project lifecycle</li><li>Lead kickoffs, check-ins, and delivery reviews with clear agendas and follow-through</li><li>Surface risks early, propose solutions, confirm alignment before proceeding</li></ul>
+    <div class="jd-sublabel">Output quality ownership</div>
+    <ul class="jd-list"><li>Set and enforce quality benchmarks across all VLA deliverables</li><li>Review production output directly, identify failure patterns, drive corrections</li><li>Ensure all deliverables are logically correct, context-aware, and schema-compliant</li></ul>
+    <div class="jd-sublabel">Team development & calibration</div>
+    <ul class="jd-list"><li>Onboard new team members and ramp them to production-ready quality efficiently</li><li>Run calibration sessions to align team output with evolving client guidelines</li><li>Build rubrics, style guides, and decision frameworks the team can apply independently</li></ul>
+    <div class="section-title">Requirements</div>
+    <div class="jd-sublabel">Non-negotiable</div>
+    <ul class="jd-list"><li>Near-native or native English — you think, write, and communicate directly in English</li><li>Strong analytical and structured reasoning ability</li><li>Ownership mentality: you close loops, you don't just flag issues</li></ul>
+    <div class="jd-sublabel">Required experience</div>
+    <ul class="jd-list"><li>Project management or operations in a data, AI, or content production environment</li><li>Background in video captioning, transcription, annotation, or similar structured language work</li><li>Experience owning client relationships and communicating project status externally</li></ul>
+    <div class="jd-sublabel">Ideal backgrounds</div>
+    <ul class="jd-list"><li>Writing, editing, or content operations with a PM dimension</li><li>Linguistics, translation, or language research</li><li>Law, philosophy, or logic-heavy disciplines</li></ul>
+    <div class="section-title">Compensation</div>
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div class="comp-row"><span style="color:var(--text-secondary);">Strong C2 / near-native</span><span style="font-weight:500;">₱50,000–₱60,000 / mo</span></div>
+      <div class="comp-row" style="border-top:0.5px solid var(--border-secondary);padding-top:10px;margin-top:4px;"><span style="font-weight:500;">Native-level English</span><span style="font-size:15px;font-weight:500;">₱60,000–₱75,000 / mo</span></div>
+    </div>
+    <div class="section-title">Work setup</div>
+    <ul class="jd-list" style="margin-bottom:1.5rem;"><li>Primarily remote with high daily accountability</li><li>1 day per week onsite for calibration and quality reviews</li><li>Responsive during core hours on Slack and Discord</li></ul>
+    <div class="section-title">Growth path</div>
+    <p style="font-size:13px;color:var(--text-secondary);line-height:1.8;margin-bottom:1.5rem;">Project Manager — VLA → <strong>Service Delivery Manager — VLA Data</strong>. High performers own a full client portfolio, manage multiple VLA project streams, and lead a team of PMs and annotators.</p>
+    <div class="section-title">How to apply</div>
+    <div class="card">
+      <div class="card-label">What to prepare</div>
+      <ul class="jd-list" style="margin-top:6px;"><li>Resume or CV</li><li>2–3 sentence description: project you owned, what broke, how you fixed it</li><li>English proficiency certificate (C2 / Native)</li><li>Relevant work samples</li></ul>
+    </div>
+    <div class="callout" style="margin-top:1rem;">Flipside Digital Content Company, Inc. · AI Data Services · ISO 9001:2015 · ISO/IEC 27001:2022</div>
+    <div class="btn-row" style="margin-top:1.5rem;">
+      <button class="btn btn-sm" onclick="switchTab('assess')">Take the assessment first</button>
+      <a href="https://forms.gle/CeJWLpNHEkamS6NU8" target="_blank" class="btn btn-primary">Apply now →</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let selectedScene = -1, sceneTimer = null, sceneFrame = 0;
+let checkStates = [false, false, false, false, false];
+
+function switchTab(t) {
+  document.getElementById('pane-assess').style.display = t === 'assess' ? 'block' : 'none';
+  document.getElementById('pane-jd').style.display = t === 'jd' ? 'block' : 'none';
+  document.getElementById('tab-assess').className = 'nav-tab' + (t === 'assess' ? ' active' : '');
+  document.getElementById('tab-jd').className = 'nav-tab' + (t === 'jd' ? ' active' : '');
+  window.scrollTo(0, 0);
+}
+
+function go(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s' + n).classList.add('active');
+  for (let i = 0; i < 5; i++) {
+    const d = document.getElementById('sd' + i);
+    d.className = 'step-dot';
+    if (i < n) d.classList.add('done');
+    if (i === n) d.classList.add('active');
+  }
+  closeAllTips();
+  window.scrollTo(0, 0);
+}
+
+function showTask(n) {
+  document.getElementById('wt1').style.display = n === 1 ? 'block' : 'none';
+  document.getElementById('wt2').style.display = n === 2 ? 'block' : 'none';
+  document.getElementById('tt1').className = 'task-tab' + (n === 1 ? ' active' : ' done');
+  document.getElementById('tt2').className = 'task-tab' + (n === 2 ? ' active' : '');
+}
+
+function toggleTip(id) {
+  const tip = document.getElementById(id);
+  const isOpen = tip.classList.contains('open');
+  closeAllTips();
+  if (!isOpen) tip.classList.add('open');
+}
+function closeTip(id) { document.getElementById(id).classList.remove('open'); }
+function closeAllTips() { document.querySelectorAll('.tooltip').forEach(t => t.classList.remove('open')); }
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.info-wrap')) closeAllTips();
+});
+
+const scenes = [
+  { label: "Scene A — Kitchen assembly", desc: "A person stands at a kitchen counter. On the counter: a cutting board, a knife, a bowl, and whole carrots. Watch each frame and caption what you see.", frames: [
+    { a: "Person stands at counter, arms at sides", o: ["counter","cutting board","knife","carrots"], c: "#1a2a3a" },
+    { a: "Person reaches right hand toward carrot bundle", o: ["hand","carrots"], c: "#1a2e2a" },
+    { a: "Person grasps carrots with right hand", o: ["hand","carrots"], c: "#1e3020" },
+    { a: "Person lifts carrots, places on cutting board", o: ["carrots","cutting board"], c: "#203828" },
+    { a: "Person reaches right hand toward knife", o: ["hand","knife"], c: "#2a2020" },
+    { a: "Person grasps knife handle", o: ["hand","knife"], c: "#302020" },
+    { a: "Person positions knife blade above carrot", o: ["knife","carrot"], c: "#351a1a" },
+    { a: "Person presses knife downward, cutting carrot", o: ["knife","carrot","board"], c: "#3a1515" },
+  ]},
+  { label: "Scene B — Warehouse handling", desc: "A worker stands between two box stacks. One stack is unsorted; the other is organized by size. Watch the sequence and caption each action.", frames: [
+    { a: "Worker stands between stacks, assessing", o: ["worker","stack-L","stack-R"], c: "#1a2030" },
+    { a: "Worker bends knees, reaches toward top box", o: ["hands","large-box"], c: "#1a2840" },
+    { a: "Worker grasps sides of box with both hands", o: ["hands","large-box"], c: "#203040" },
+    { a: "Worker lifts box to waist height", o: ["worker","large-box"], c: "#253040" },
+    { a: "Worker rotates 90° toward right stack", o: ["worker","box"], c: "#2a3545" },
+    { a: "Worker places box at base of right stack", o: ["box","right-stack"], c: "#1e2a38" },
+    { a: "Worker steps back, assesses remaining boxes", o: ["worker","boxes"], c: "#182030" },
+  ]},
+  { label: "Scene C — Tool use & repair", desc: "A person sits at a workbench with a disassembled hinge, a screwdriver, and screws in a tray. Caption each step of the assembly.", frames: [
+    { a: "Person examines disassembled hinge", o: ["hinge","tray","screwdriver"], c: "#20283a" },
+    { a: "Person picks up hinge base with left hand", o: ["left-hand","hinge-base"], c: "#242c3e" },
+    { a: "Person aligns hinge leaf onto base", o: ["hinge-leaf","hinge-base"], c: "#262e40" },
+    { a: "Person reaches for screw with right hand", o: ["right-hand","screw","tray"], c: "#283040" },
+    { a: "Person places screw tip into hinge hole", o: ["screw","hinge-hole"], c: "#2a3242" },
+    { a: "Person picks up screwdriver", o: ["right-hand","screwdriver"], c: "#2c3444" },
+    { a: "Person inserts screwdriver into screw head", o: ["screwdriver","screw"], c: "#2e3646" },
+    { a: "Person rotates screwdriver clockwise", o: ["screwdriver","screw","hinge"], c: "#303848" },
+  ]}
+];
+
+function loadScene(idx) {
+  selectedScene = idx;
+  const s = scenes[idx];
+  document.getElementById('scenePicker').style.display = 'none';
+  document.getElementById('sceneWork').style.display = 'block';
+  document.getElementById('sceneDesc').textContent = s.desc;
+  document.getElementById('sceneFrameLabel').textContent = s.label;
+  playScene();
+}
+
+function resetScene() {
+  if (sceneTimer) clearInterval(sceneTimer);
+  document.getElementById('scenePicker').style.display = 'block';
+  document.getElementById('sceneWork').style.display = 'none';
+}
+
+function playScene() {
+  if (sceneTimer) clearInterval(sceneTimer);
+  sceneFrame = 0;
+  const s = scenes[selectedScene];
+  drawFrame(s, 0);
+  let t = 0;
+  sceneTimer = setInterval(() => {
+    t++;
+    const sec = String(Math.floor(t / 2)).padStart(2, '0');
+    document.getElementById('sceneTimerLabel').textContent = '00:' + sec + ':' + (t % 2 ? '05' : '00');
+    sceneFrame = Math.min(sceneFrame + 1, s.frames.length - 1);
+    drawFrame(s, sceneFrame);
+    if (sceneFrame >= s.frames.length - 1) clearInterval(sceneTimer);
+  }, 900);
+}
+
+function drawFrame(s, fi) {
+  const svg = document.getElementById('sceneSvg');
+  const f = s.frames[fi];
+  svg.innerHTML = `
+    <rect width="320" height="140" fill="${f.c}"/>
+    <text x="160" y="58" text-anchor="middle" font-size="11" fill="#ffffff88" font-family="monospace">${f.a}</text>
+    <text x="160" y="76" text-anchor="middle" font-size="10" fill="#ffffff44" font-family="monospace">frame ${fi + 1} / ${s.frames.length}</text>
+    <g transform="translate(160,108)">${f.o.slice(0, 4).map((o, i) =>
+      `<rect x="${-74 + (i * 40)}" y="-9" width="36" height="16" rx="3" fill="#ffffff12"/>
+       <text x="${-56 + (i * 40)}" y
